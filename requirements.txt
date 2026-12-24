@@ -1,0 +1,12 @@
+numpy
+pandas
+scipy
+torch
+transformers
+peft
+braindecode
+h5py
+matplotlib
+unidecode
+tqdm
+jupyter
