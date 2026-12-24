@@ -1,0 +1,82 @@
+# NeuroInk Assignment 2
+
+## Author
+Your Name Here
+
+## Overview
+A compact Natural Reading EEG pipeline using five preprocessed 
+ZuCo2.0 subject MATLAB files. Extracts sentence-reading EEG streams, 
+aligns them with word/fixation time bounds, creates temporal EEG 
+patches, and implements text-guided masking for masked EEG 
+reconstruction.
+
+## Requirements
+pip install mne scipy transformers h5py torch pandas numpy matplotlib
+
+## Dataset
+Download from ZuCo2.0: https://osf.io/2urht/
+
+MAT files: resultsYAC_NR.mat, resultsYAK_NR.mat, resultsYDG_NR.mat,
+           resultsYDR_NR.mat, resultsYFS_NR.mat
+
+CSV files: nr_1.csv to nr_7.csv + control question CSVs
+
+## How to Run
+1. Upload all data files to Kaggle as one dataset
+2. Enable GPU T4 in Kaggle notebook settings
+3. Run cells one by one using Shift+Enter
+
+## Tasks
+
+### Task 1: File Inspection
+- 5 MAT files loaded with h5py (HDF5 v7.3 format)
+- 14 CSV files read with pandas (semicolon separated)
+- EEG: 105 channels, 500 Hz sampling rate
+- 349 sentences per subject
+
+### Task 2: Extract Sentence EEG Streams
+- Extracted rawData, sentence text, wordbounds per subject
+- Total: 1745 samples (349 x 5 subjects)
+
+### Task 3: Remove Control Regions
+- 52 unique control sentences identified via CSV flag column
+- 230 samples excluded total
+- Clean samples: 1515
+- Saved to: excluded_intervals_log.json
+
+### Task 4: Align Text with EEG
+- Used wordbounds rows 1 and 3 as sample indices
+- Each word assigned onset/offset sample bounds
+- Successfully aligned: 1384 samples
+
+### Task 5: Create EEG Patches
+- Patch size: 50 samples (100ms at 500Hz)
+- Overlap: 10 samples, Stride: 40 samples
+- Total patches: 78490
+- Average: 56.7 patches per sentence
+
+### Task 6: BERT Attention Scores
+- Model: bert-base-uncased (frozen, not trained)
+- Word relevance scores averaged over all heads
+- Scores normalized to sum = 1.0
+- Mapped word scores to EEG patches
+
+### Task 7: Text-Guided Masking (Section 5 exact)
+- rho_high = 0.40 (top 40% patches)
+- High attention patches: 75% channels masked
+- Low attention patches: 25% channels masked
+- Mask value: 0
+- Binary mask created for each patch
+
+## Outputs
+- plot1_attention_scores.png → word scores + patch scores
+- plot2_masked_eeg.png → original vs masked EEG
+- excluded_intervals_log.json → excluded control sentences
+
+## Key Numbers
+- Subjects: 5
+- Sentences per subject: 349
+- EEG channels: 105
+- Sampling rate: 500 Hz
+- Clean samples: 1515
+- Total patches: 78490
